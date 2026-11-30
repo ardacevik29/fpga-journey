@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.Xil/
+*.jou
+*.log
+sim_build/
+results.xml
