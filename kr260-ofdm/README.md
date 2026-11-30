@@ -7,8 +7,8 @@ An OFDM baseband receiver implemented on the AMD/Xilinx **Kria KR260**, develope
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Python reference model (float + fixed-point), BER analysis | ✅ done |
-| 2 | RTL: CP removal, pilot extraction, LS estimation, interpolation, ZF equalizer | ⏳ planned |
-| 3 | cocotb verification, bit-exact vs. golden model, CI | ⏳ planned |
+| 2 | RTL: CP removal ✅, pilot extraction ✅, LS estimation, interpolation, ZF equalizer | 🔄 in progress |
+| 3 | cocotb verification, bit-exact vs. golden model, CI | 🔄 started |
 | 4 | KR260 integration (AXI-Stream + DMA, PYNQ), on-hardware BER | ⏳ planned |
 | 5 | Resource/timing report, demo video | ⏳ planned |
 
@@ -27,6 +27,20 @@ An OFDM baseband receiver implemented on the AMD/Xilinx **Kria KR260**, develope
 - **Fixed-point (12-bit ADC, 16-bit FFT/equalizer) closely tracks floating point** → chosen word lengths are safe for RTL.
 - **LS + linear interpolation shows an error floor at high SNR**; DFT-based estimation removes it and approaches perfect CSI.
 - **Pilot = 1** makes LS estimation division-free in hardware (`H_p = Y_p`); the only division left is in ZF equalization (reciprocal LUT / Newton–Raphson).
+
+## Phase 2 — RTL blocks
+
+| Block | Function | Verification |
+|---|---|---|
+| `rtl/cp_remove.sv` | Drops the 16-sample CP from each 80-sample symbol (AXI-Stream, `tlast` per symbol) | `tb/test_front.py`: 20 symbols, random valid gaps + backpressure, bit-exact vs. model |
+| `rtl/pilot_split.sv` | Splits 64 FFT bins into pilot (17) and data (47) streams with subcarrier index in `tuser` | same, pilot layout read directly from the golden model |
+
+Mutation-checked: changing the CP length or the pilot layout in RTL makes the tests fail.
+
+```bash
+pip install -r requirements.txt   # + Icarus Verilog
+python tb/test_front.py
+```
 
 ## Repository layout
 
